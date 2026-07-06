@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "trip": "./graph/builder.py:graph"
+  },
+  "env": ".env"
+}
