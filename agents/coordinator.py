@@ -12,10 +12,10 @@ model = init_chat_model(
 )
 
 class CoordinatorOutput(BaseModel):
-  destination:str
-  budget:str
-  days:int
-  subagents_required: list[SubAgents]
+  destination:str | None = None
+  budget:str | None = None
+  days:int | None = None
+  currency_at_place: str | None = None
 
 def coordinator_agent(state:TripState) -> TripState:
   """coordinator for multi-agent trip planner"""
@@ -29,12 +29,13 @@ def coordinator_agent(state:TripState) -> TripState:
     - destination
     - budget
     - days
+    - currency_at_place of that place (example: INR, JPY, EUR)
 
     Decide which subagent should run next.
     Available SubAgents:
     - TRAVEL
     - DESTINATION
-    - FINANCE
+
   """
 
   structured_llm = model.with_structured_output(CoordinatorOutput)
@@ -42,8 +43,9 @@ def coordinator_agent(state:TripState) -> TripState:
 
   state.destination = response.destination
   state.budget = response.budget
+  state.currency_at_place = response.currency_at_place
   state.days = response.days
-  state.subagents_required = response.subagents_required
+
 
   print("updated state from coordinator: ")
   pprint(state.model_dump)

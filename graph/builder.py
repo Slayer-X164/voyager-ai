@@ -17,32 +17,23 @@ workflow.add_node("finance_agent", finance_agent)
 workflow.add_node("merge_response", merge_response)
 
 
-def routing_func(state: TripState):
-    sends = []
-
-    if SubAgents.DESTINATION in state.subagents_required:
-        sends.append(Send("destination_agent", state))
-
-    if SubAgents.TRAVEL in state.subagents_required:
-        sends.append(Send("travel_agent", state))
-
-    if SubAgents.FINANCE in state.subagents_required:
-        sends.append(Send("finance_agent", state))
-
-    return sends
-
-
 workflow.add_edge(START, "coordinator_agent")
 
-workflow.add_conditional_edges("coordinator_agent", routing_func)
+workflow.add_edge("coordinator_agent", "destination_agent")
+workflow.add_edge("coordinator_agent", "travel_agent")
 
 workflow.add_edge(
-    ["destination_agent", "travel_agent", "finance_agent"],
-    "merge_response",
+    ["destination_agent", "travel_agent"],
+    "finance_agent",
 )
+
+workflow.add_edge("finance_agent", "merge_response")
 
 workflow.add_edge("merge_response", END)
 
 graph = workflow.compile()
 
+image_bytes = graph.get_graph().draw_mermaid_png()
 
+with open("graph_diagram.png", "wb") as f:
+    f.write(image_bytes)
