@@ -5,6 +5,21 @@ class SubAgents(str, Enum):
   TRAVEL= "travel_agent"
   DESTINATION= "destination_agent"
 
+class TravelModes(str, Enum):
+  FLIGHT = "flight_agent"
+  TRAIN = "train_agent"
+  CAB = "cab_agent"
+
+class TravelOption(BaseModel):
+  mode: str | None = None
+  provider: str | None = None
+  price: float | None = None
+  duration: str | None = None
+
+class AllTravelOptions(BaseModel):
+    flight_options: list[TravelOption] = []
+    train_options: list[TravelOption] = []
+    cab_options: list[TravelOption] = []
 
 class TripState(BaseModel):
     user_query: str
@@ -15,9 +30,19 @@ class TripState(BaseModel):
     currency_at_place: str | None = None
     days: int | None = None
 
-    # Travel
-    flight: dict | None = None
-    train: dict | None = None
+    # Travel Agent
+    travel_modes: list[TravelModes] = []
+
+    #flight agent
+    flight_options: list[TravelOption] = []
+    #train agent
+    train_options: list[TravelOption] = []
+    #cab agent
+    cab_options: list[TravelOption] = []
+
+    #travel Aggregator
+    all_travel_options: AllTravelOptions | None = None
+    summary: str | None = None
 
     # Destination
     cities: list[str] | None = None
