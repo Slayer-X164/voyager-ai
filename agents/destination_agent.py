@@ -16,11 +16,10 @@ model = init_chat_model(model="openai/gpt-oss-120b", model_provider="groq", temp
 
 
 class DestinationOutput(BaseModel):
-    cities: list[str] | None = None
-    places_to_visit: list[str] | None = None
-    hotels_to_stay: list[str] | None = None
-    food_places_to_eat: list[str] | None = None
-
+    cities: list[str] = Field(default_factory=list)
+    places_to_visit: list[str] = Field(default_factory=list)
+    hotels_to_stay: list[str] = Field(default_factory=list)
+    food_places_to_eat: list[str] = Field(default_factory=list)
 
 @tool
 def web_search(query: str):

@@ -1,7 +1,9 @@
 from graph.state import TripState
 from langchain.chat_models import init_chat_model
 from pydantic import BaseModel, Field
+from dotenv import load_dotenv
 
+load_dotenv()
 model = init_chat_model(
     model="openai/gpt-oss-20b",
     model_provider="groq",
@@ -42,10 +44,13 @@ Places To Visit:
 {state.places_to_visit}
 
 Flight Information:
-{state.flight}
+{state.flight_options}
 
 Train Information:
-{state.train}
+{state.train_options}
+
+Cab Information:
+{state.cab_options}
 
 Instructions:
 - Use suggested hotels to estimate accommodation cost.

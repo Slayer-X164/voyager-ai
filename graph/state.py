@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import TypedDict
 from enum import Enum
 
 class SubAgents(str, Enum):
@@ -11,15 +12,17 @@ class TravelModes(str, Enum):
   CAB = "cab_agent"
 
 class TravelOption(BaseModel):
-  mode: str | None = None
+  mode: TravelModes
   provider: str | None = None
+  from_where: str | None = None
+  to_where: str | None = None
   price: float | None = None
   duration: str | None = None
 
 class AllTravelOptions(BaseModel):
-    flight_options: list[TravelOption] = []
-    train_options: list[TravelOption] = []
-    cab_options: list[TravelOption] = []
+    flight_options: list[TravelOption] = Field(default_factory=list)
+    train_options: list[TravelOption] = Field(default_factory=list)
+    cab_options: list[TravelOption] = Field(default_factory=list)
 
 class TripState(BaseModel):
     user_query: str
@@ -31,33 +34,32 @@ class TripState(BaseModel):
     days: int | None = None
 
     # Travel Agent
-    travel_modes: list[TravelModes] = []
+    travel_modes: list[TravelModes] = Field(default_factory=list)
 
-    #flight agent
-    flight_options: list[TravelOption] = []
-    #train agent
-    train_options: list[TravelOption] = []
-    #cab agent
-    cab_options: list[TravelOption] = []
+    flight_options: list[TravelOption] = Field(default_factory=list)
+    train_options: list[TravelOption] = Field(default_factory=list)
+    cab_options: list[TravelOption] = Field(default_factory=list)
+
 
     #travel Aggregator
     all_travel_options: AllTravelOptions | None = None
     summary: str | None = None
 
     # Destination
-    cities: list[str] | None = None
-    places_to_visit: list[str] | None = None
-    hotels_to_stay: list[str] | None = None
-    food_places_to_eat: list[str] | None = None
+    cities: list[str] = Field(default_factory=list)
+    places_to_visit: list[str] = Field(default_factory=list)
+    hotels_to_stay: list[str] = Field(default_factory=list)
+    food_places_to_eat: list[str] = Field(default_factory=list)
 
     # Finance
-    type_of_payment_mode_valid: list[str] | None = None
+    type_of_payment_mode_valid: list[str] = Field(default_factory=list)
     estimated_food_cost: int | None = None
     estimated_transport_cost: int | None = None
     estimated_total_trip_cost: int | None = None
 
     # Final
     final_response: str | None = None
+    summary: str | None = None
 
 
 

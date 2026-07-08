@@ -1,35 +1,44 @@
 from langgraph.graph import START, END, StateGraph
-from graph.state import TripState, SubAgents
+from graph.state import TripState, SubAgents, TravelModes
 from agents.coordinator import coordinator_agent
 from agents.destination_agent import destination_agent
 from agents.travel_agent import travel_agent
 from agents.finance_agent import finance_agent
-from agents.merge import merge_response
-from langgraph.constants import Send
-from IPython.display import Image, display
+from agents.train_agent import train_agent
+from agents.cab_agent import cab_agent
+from agents.flight_agent import flight_agent
+from agents.travel_aggregator import travel_aggregator
 
 workflow = StateGraph(TripState)
 
 workflow.add_node("coordinator_agent", coordinator_agent)
 workflow.add_node("destination_agent", destination_agent)
-workflow.add_node("travel_agent", travel_agent)
 workflow.add_node("finance_agent", finance_agent)
-workflow.add_node("merge_response", merge_response)
+workflow.add_node("flight_agent", flight_agent)
+workflow.add_node("cab_agent", cab_agent)
+workflow.add_node("train_agent", train_agent)
+workflow.add_node("travel_aggregator", travel_aggregator)
+
+
+def routing_function(state: TripState):
+    return state.travel_modes
 
 
 workflow.add_edge(START, "coordinator_agent")
-
 workflow.add_edge("coordinator_agent", "destination_agent")
-workflow.add_edge("coordinator_agent", "travel_agent")
+workflow.add_edge("coordinator_agent", "flight_agent")
+workflow.add_edge("coordinator_agent", "cab_agent")
+workflow.add_edge("coordinator_agent", "train_agent")
 
-workflow.add_edge(
-    ["destination_agent", "travel_agent"],
-    "finance_agent",
-)
+workflow.add_edge("flight_agent", "travel_aggregator")
+workflow.add_edge("cab_agent", "travel_aggregator")
+workflow.add_edge("train_agent", "travel_aggregator")
 
-workflow.add_edge("finance_agent", "merge_response")
+workflow.add_edge("destination_agent", "finance_agent")
+workflow.add_edge("travel_aggregator", "finance_agent")
 
-workflow.add_edge("merge_response", END)
+workflow.add_edge("finance_agent", END)
+
 
 graph = workflow.compile()
 

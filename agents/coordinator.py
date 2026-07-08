@@ -41,12 +41,9 @@ def coordinator_agent(state:TripState) -> TripState:
   structured_llm = model.with_structured_output(CoordinatorOutput)
   response = structured_llm.invoke(prompt)
 
-  state.destination = response.destination
-  state.budget = response.budget
-  state.currency_at_place = response.currency_at_place
-  state.days = response.days
-
-
-  print("updated state from coordinator: ")
-  pprint(state.model_dump)
-  return state
+  return {
+    "destination":response.destination,
+    "budget":response.budget,
+    "days":response.days,
+    "currency_at_place":response.currency_at_place
+  }
