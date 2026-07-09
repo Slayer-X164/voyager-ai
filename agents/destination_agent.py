@@ -12,7 +12,11 @@ load_dotenv()
 
 tavily_client = TavilyClient()
 
-model = init_chat_model(model="openai/gpt-oss-120b", model_provider="groq", temperature=0.9)
+model = init_chat_model(
+    model="openai/gpt-oss-120b",
+    model_provider="groq",
+    temperature=0.2,
+)
 
 
 class DestinationOutput(BaseModel):

@@ -8,7 +8,7 @@ load_dotenv()
 model = init_chat_model(
     model="openai/gpt-oss-120b",
     model_provider="groq",
-    temperature=0.8,
+    temperature=0.1,
 )
 
 
@@ -45,7 +45,10 @@ Instructions:
 
 Return structured output only.
 """
-    structured_llm = model.with_structured_output(TrainOutput)
+    structured_llm = model.with_structured_output(
+        TrainOutput,
+        method="json_schema",
+    )
     response = structured_llm.invoke(prompt)
 
     return {"train_options": response.train_options}

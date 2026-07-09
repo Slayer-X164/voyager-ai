@@ -8,7 +8,8 @@ load_dotenv()
 
 model = init_chat_model(
   model="openai/gpt-oss-120b",
-  model_provider="groq"
+  model_provider="groq",
+  temperature=0,
 )
 
 class CoordinatorOutput(BaseModel):
@@ -38,7 +39,10 @@ def coordinator_agent(state:TripState) -> TripState:
 
   """
 
-  structured_llm = model.with_structured_output(CoordinatorOutput)
+  structured_llm = model.with_structured_output(
+    CoordinatorOutput,
+    method="json_schema",
+  )
   response = structured_llm.invoke(prompt)
 
   return {

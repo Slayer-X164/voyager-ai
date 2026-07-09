@@ -5,8 +5,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 model = init_chat_model(
-    model="openai/gpt-oss-120",
+    model="openai/gpt-oss-120b",
     model_provider="groq",
+    temperature=0,
 )
 
 
@@ -39,7 +40,10 @@ Instructions:
 3. Use only the available travel modes.
 """
 
-    structured_llm = model.with_structured_output(TravelOutput)
+    structured_llm = model.with_structured_output(
+        TravelOutput,
+        method="json_schema",
+    )
     repsonse = structured_llm.invoke(prompt)
 
     return {"travel_modes": repsonse.travel_modes}

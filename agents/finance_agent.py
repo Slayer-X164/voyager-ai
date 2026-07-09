@@ -7,7 +7,7 @@ load_dotenv()
 model = init_chat_model(
     model="openai/gpt-oss-20b",
     model_provider="groq",
-    temperature=0.8,
+    temperature=0,
 )
 
 
@@ -18,7 +18,10 @@ class FinanceOutput(BaseModel):
     estimated_total_trip_cost: int
 
 
-structured_llm = model.with_structured_output(FinanceOutput)
+structured_llm = model.with_structured_output(
+    FinanceOutput,
+    method="json_schema",
+)
 
 
 def finance_agent(state: TripState):
